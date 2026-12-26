@@ -46,22 +46,15 @@ predictionY <- function(projectedNN, zeroTolerance = NULL) {
   }
   
   # Compute predicted signature
-  if (E >= 3) {
-    predictedSignatureY <- rep(NA_real_, E - 1)
-    for (part in seq_len(E - 1)) {
-      zero_count <- sum(projectedNN$signatures[, part] == 0)
-      predictedSignatureY[part] <- if(zero_count > zeroTolerance) {
-        0
-      } else {
-        sum(projectedNN$signatures[, part] * projectedNN$weights)
-      }
-    }
-  } else {
-    zero_count <- sum(projectedNN$signatures == 0)
-    predictedSignatureY <- if(zero_count > zeroTolerance) {
+  predictedSignatureY <- rep(NA_real_, E - 1)
+  for (part in seq_len(E - 1)) {
+    sig_col <- projectedNN$signatures[, part]
+    # Ignore NA signatures (e.g. 0/0 relative changes) when counting zeros
+    zero_count <- sum(sig_col == 0, na.rm = TRUE)
+    predictedSignatureY[part] <- if (zero_count > zeroTolerance) {
       0
     } else {
-      sum(projectedNN$signatures * projectedNN$weights)
+      sum(sig_col * projectedNN$weights)
     }
   }
   
